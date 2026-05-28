@@ -14,12 +14,10 @@ function loadMore(button, slotId, itemsToLoad) {
     const remainingHidden = slot.querySelectorAll('.test-list .hidden-item').length;
     const showLessButton = slot.querySelector('.show-less-btn');
 
-    // Agar sab load ho gaya to button hide kar do
     if (remainingHidden === 0) {
         button.classList.add('hide-btn');
     }
     
-    // Show Less button ko dikhao
     showLessButton.classList.remove('hide-btn');
 }
 
@@ -29,26 +27,41 @@ function showLess(button, slotId, initialCount) {
     const allItems = slot.querySelectorAll('.test-list .test-item-row');
     const loadMoreButton = slot.querySelector('.load-more-btn');
     
-    // Pehle initialCount items chhod kar baki sab hide kar do
+    // वापस शुरुआती 5 टेस्ट दिखाकर बाकी सबको हाइड कर देगा
     allItems.forEach((item, index) => {
         if (index >= initialCount) {
             item.classList.add('hidden-item');
         }
     });
 
-    // Load More button wapas dikhao aur Show Less hide kar do
     loadMoreButton.classList.remove('hide-btn');
     button.classList.add('hide-btn');
 }
 
-// Check on page load if buttons are needed
-document.addEventListener('DOMContentLoaded', () => {
+// ऑटोमैटिकली 5 टेस्ट छोड़कर बाकी सब छुपाने का लॉजिक (पेज लोड होते ही)
+function initializeTestSlots() {
     document.querySelectorAll('.subject-slot').forEach(slot => {
-        const hiddenCount = slot.querySelectorAll('.test-list .hidden-item').length;
+        const allItems = slot.querySelectorAll('.test-list .test-item-row');
         const loadBtn = slot.querySelector('.load-more-btn');
-        
-        if (hiddenCount === 0 && loadBtn) {
+        const initialCount = 5; // शुरुआत में सिर्फ 5 टेस्ट दिखाने हैं
+
+        // ऊपर के 5 टेस्ट छोड़कर बाकी सब पर ऑटोमैटिक .hidden-item लगाओ
+        allItems.forEach((item, index) => {
+            if (index >= initialCount) {
+                item.classList.add('hidden-item');
+            }
+        });
+
+        // अगर कुल टेस्ट 5 या उससे कम हैं, तो Load More बटन छुपा दो
+        if (allItems.length <= initialCount && loadBtn) {
             loadBtn.classList.add('hide-btn');
         }
     });
-});
+}
+
+// पेज लोड होने पर इनिशियलाइज फंक्शन रन करें
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeTestSlots);
+} else {
+    initializeTestSlots();
+}
